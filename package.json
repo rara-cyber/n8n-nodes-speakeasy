@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-speakeasy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n community node for the SpeakEasy Speech-to-Text & Text-to-Speech API",
   "keywords": [
     "n8n-community-node-package",
