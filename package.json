@@ -1,0 +1,62 @@
+{
+  "name": "n8n-nodes-speakeasy",
+  "version": "0.1.0",
+  "description": "n8n community node for the SpeakEasy Speech-to-Text & Text-to-Speech API",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n-nodes",
+    "n8n",
+    "speakeasy",
+    "speech-to-text",
+    "text-to-speech",
+    "transcription",
+    "tts",
+    "stt"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/rara-cyber/n8n-nodes-speakeasy#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rara-cyber/n8n-nodes-speakeasy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rara-cyber/n8n-nodes-speakeasy/issues"
+  },
+  "author": {
+    "name": "rara-cyber"
+  },
+  "engines": {
+    "node": ">=18.10"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "n8n-node build",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/SpeakEasyApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/SpeakEasy/SpeakEasy.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@n8n/node-cli": "^0.23.1",
+    "@types/node": "^24.0.1",
+    "eslint": "^9.32.0",
+    "gulp": "^4.0.2",
+    "typescript": "5.9.2"
+  }
+}

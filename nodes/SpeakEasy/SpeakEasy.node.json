@@ -1,0 +1,24 @@
+{
+	"node": "n8n-nodes-speakeasy.speakEasy",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Development", "Miscellaneous"],
+	"resources": {
+		"primaryDocumentation": [
+			{ "url": "https://www.tryspeakeasy.io/docs/index" }
+		]
+	},
+	"alias": [
+		"speakeasy",
+		"speech",
+		"audio",
+		"transcription",
+		"transcribe",
+		"speech-to-text",
+		"text-to-speech",
+		"stt",
+		"tts",
+		"voice",
+		"synthesize"
+	]
+}
