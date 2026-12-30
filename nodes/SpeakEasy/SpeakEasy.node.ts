@@ -16,6 +16,7 @@ export class SpeakEasy implements INodeType {
 		subtitle: '={{$parameter["operation"]}}',
 		description: 'Speech-to-Text and Text-to-Speech via the SpeakEasy API',
 		defaults: { name: 'SpeakEasy' },
+		usableAsTool: true,
 		inputs: ['main'],
 		outputs: ['main'],
 		credentials: [
@@ -23,6 +24,7 @@ export class SpeakEasy implements INodeType {
 				displayName: 'SpeakEasy API',
 				name: 'speakEasyApi',
 				required: true,
+				testedBy: 'speakEasyApiTest',
 			},
 		],
 		properties: [
@@ -87,9 +89,9 @@ export class SpeakEasy implements INodeType {
 				displayOptions: { show: { operation: ['transcribe'] } },
 				options: [
 					{ name: 'JSON', value: 'json' },
-					{ name: 'Verbose JSON', value: 'verbose_json' },
-					{ name: 'Text', value: 'text' },
 					{ name: 'SRT', value: 'srt' },
+					{ name: 'Text', value: 'text' },
+					{ name: 'Verbose JSON', value: 'verbose_json' },
 					{ name: 'VTT', value: 'vtt' },
 				],
 				description: 'The format of the transcription output',
@@ -232,12 +234,12 @@ export class SpeakEasy implements INodeType {
 						type: 'options',
 						default: 'mp3',
 						options: [
-							{ name: 'MP3', value: 'mp3' },
-							{ name: 'WAV', value: 'wav' },
-							{ name: 'FLAC', value: 'flac' },
 							{ name: 'AAC', value: 'aac' },
+							{ name: 'FLAC', value: 'flac' },
+							{ name: 'MP3', value: 'mp3' },
 							{ name: 'OGG', value: 'ogg' },
 							{ name: 'OPUS', value: 'opus' },
+							{ name: 'WAV', value: 'wav' },
 						],
 						description: 'The audio format of the output',
 					},
@@ -266,6 +268,65 @@ export class SpeakEasy implements INodeType {
 				],
 			},
 		],
+	};
+
+	methods: INodeType['methods'] = {
+		credentialTest: {
+			async speakEasyApiTest({ data }) {
+				const { apiKey, baseUrl } = data ?? {};
+				if (typeof apiKey !== 'string' || !apiKey || typeof baseUrl !== 'string' || !baseUrl) {
+					return { status: 'Error', message: 'Enter your SpeakEasy API key and base URL.' };
+				}
+
+				try {
+					const url = new URL(baseUrl);
+					const localHttp =
+						url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+					if (url.protocol !== 'https:' && !localHttp) {
+						return { status: 'Error', message: 'Use HTTPS to test a remote SpeakEasy API key.' };
+					}
+					url.pathname = `${url.pathname.replace(/\/$/, '')}/api/v1/uploads/sign`;
+
+					// SpeakEasy authenticates before validating the mode. An unsupported mode
+					// stops the request before it can sign an upload or consume audio credits.
+					const { request } = this.helpers;
+					const { statusCode, body } = await request({
+						method: 'POST',
+						uri: url.href,
+						headers: { Authorization: `Bearer ${apiKey}` },
+						body: { mode: 'credential-test' },
+						json: true,
+						followRedirect: false,
+						resolveWithFullResponse: true,
+						simple: false,
+						timeout: 10000,
+					});
+					if (
+						statusCode === 400 &&
+						body?.error?.type === 'invalid_request_error' &&
+						body.error.message === "Invalid mode. Expected 'upload' or 'download'."
+					) {
+						return { status: 'OK', message: 'SpeakEasy accepted the API key.' };
+					}
+					if (statusCode === 401) {
+						return { status: 'Error', message: 'SpeakEasy rejected the API key.' };
+					}
+					if (
+						statusCode === 402 &&
+						body?.error?.type === 'billing_error' &&
+						body.error.code === 'free_tier_limit'
+					) {
+						return {
+							status: 'Error',
+							message: 'API key accepted. Check your SpeakEasy usage or plan.',
+						};
+					}
+					return { status: 'Error', message: 'Unexpected SpeakEasy response. Check the base URL.' };
+				} catch {
+					return { status: 'Error', message: 'Could not reach SpeakEasy. Check the base URL.' };
+				}
+			},
+		},
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
