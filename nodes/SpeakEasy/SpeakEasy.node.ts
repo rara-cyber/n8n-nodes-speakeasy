@@ -285,41 +285,27 @@ export class SpeakEasy implements INodeType {
 					if (url.protocol !== 'https:' && !localHttp) {
 						return { status: 'Error', message: 'Use HTTPS to test a remote SpeakEasy API key.' };
 					}
-					url.pathname = `${url.pathname.replace(/\/$/, '')}/api/v1/uploads/sign`;
+					url.pathname = `${url.pathname.replace(/\/$/, '')}/api/v1/auth/verify`;
 
-					// SpeakEasy authenticates before validating the mode. An unsupported mode
-					// stops the request before it can sign an upload or consume audio credits.
 					const { request } = this.helpers;
 					const { statusCode, body } = await request({
-						method: 'POST',
+						method: 'GET',
 						uri: url.href,
 						headers: { Authorization: `Bearer ${apiKey}` },
-						body: { mode: 'credential-test' },
 						json: true,
 						followRedirect: false,
 						resolveWithFullResponse: true,
 						simple: false,
 						timeout: 10000,
 					});
-					if (
-						statusCode === 400 &&
-						body?.error?.type === 'invalid_request_error' &&
-						body.error.message === "Invalid mode. Expected 'upload' or 'download'."
-					) {
+					if (statusCode === 200 && body?.valid === true) {
 						return { status: 'OK', message: 'SpeakEasy accepted the API key.' };
 					}
 					if (statusCode === 401) {
 						return { status: 'Error', message: 'SpeakEasy rejected the API key.' };
 					}
-					if (
-						statusCode === 402 &&
-						body?.error?.type === 'billing_error' &&
-						body.error.code === 'free_tier_limit'
-					) {
-						return {
-							status: 'Error',
-							message: 'API key accepted. Check your SpeakEasy usage or plan.',
-						};
+					if (statusCode >= 500 && statusCode < 600) {
+						return { status: 'Error', message: 'SpeakEasy is unavailable. Try again later.' };
 					}
 					return { status: 'Error', message: 'Unexpected SpeakEasy response. Check the base URL.' };
 				} catch {
