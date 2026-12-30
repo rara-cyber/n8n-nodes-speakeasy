@@ -2,6 +2,8 @@
 
 [n8n](https://n8n.io/) community node for the [SpeakEasy](https://www.tryspeakeasy.io) Speech-to-Text & Text-to-Speech API.
 
+Maintained by [SIÁN Agency](https://sian-agency.online/).
+
 ## Operations
 
 ### Transcribe (Speech-to-Text)

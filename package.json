@@ -23,7 +23,8 @@
     "url": "https://github.com/rara-cyber/n8n-nodes-speakeasy/issues"
   },
   "author": {
-    "name": "rara-cyber"
+    "name": "SIÁN Agency",
+    "url": "https://sian-agency.online/"
   },
   "engines": {
     "node": ">=18.10"
