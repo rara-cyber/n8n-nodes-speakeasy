@@ -25,7 +25,7 @@ Convert text to audio. Returns a binary audio file.
 ## Credentials
 
 1. Sign up at [tryspeakeasy.io](https://www.tryspeakeasy.io)
-2. Create an API key in your dashboard
+2. [Create a SpeakEasy API key](https://www.tryspeakeasy.io/dashboard/api-keys)
 3. In n8n, add a **SpeakEasy API** credential with your API key
 
 ## Installation
@@ -47,6 +47,12 @@ npm install n8n-nodes-speakeasy
 
 ## Example Workflows
 
+### Turn an audio URL into SRT subtitles
+
+[Download the example workflow](examples/audio-to-srt.json) and choose **Import from File** in n8n. After installing the community node, open **Create SRT subtitles**, select your SpeakEasy credential and replace the example URL with a direct link to audio you can share with SpeakEasy.
+
+Run the workflow manually. The output field `text` contains the subtitle cues and timestamps. Switch **Response Format** to **VTT** for browser captions. The example contains no saved credentials.
+
 ### Transcribe an uploaded file
 
 1. **Webhook** node receives an audio file
@@ -61,7 +67,7 @@ npm install n8n-nodes-speakeasy
 
 ## Links
 
-- [SpeakEasy API Docs](https://www.tryspeakeasy.io/docs/index)
+- [SpeakEasy API Docs](https://www.tryspeakeasy.io/docs)
 - [n8n Community Nodes](https://docs.n8n.io/integrations/community-nodes/)
 
 ## License
